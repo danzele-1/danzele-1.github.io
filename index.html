@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danzele | Professional Tech Profile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* 暗色默认主题 */
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12141d;
+            --bg-card: #1a1c26;
+            --border-color: #252936;
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+            --text-muted: #667092;
+            --accent-color: #00e5ff;
+            --accent-hover: #00b8cc;
+            --shadow-color: rgba(0, 0, 0, 0.4);
+        }
+
+        /* 亮色主题 */
+        [data-theme="light"] {
+            --bg-primary: #f5f7fa;
+            --bg-secondary: #ffffff;
+            --bg-card: #eef2f8;
+            --border-color: #d8dce8;
+            --text-primary: #0d0d1a;
+            --text-secondary: #2a2a3a;
+            --text-muted: #777a8c;
+            --accent-color: #0099cc;
+            --accent-hover: #0077aa;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-secondary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 星空闪烁背景 */
+        #starCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        [data-theme="light"] body #starCanvas {
+            opacity: 0.25;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 顶部控制栏 */
+        .control-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        select.btn {
+            outline: none;
+        }
+
+        /* 通用卡片 四周流光边框 */
+        .card-wrap {
+            position: relative;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        .card-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            animation: borderScan 3s linear infinite;
+            z-index: -1;
+        }
+        @keyframes borderScan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .card {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border-radius: 12px;
+            padding: 40px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 0 30px var(--shadow-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header .name {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .tag {
+            font-size: 16px;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .desc-text {
+            font-size: 17px;
+            line-height: 1.6;
+            max-width: 700px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 22px;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            display: inline-block;
+        }
+
+        /* 技能标签 */
+        .skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .skill-tag {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .skill-tag:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        /* MC开发板块文本 */
+        .mc-desc {
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+        .mc-list {
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* 联系方式 */
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            font-size: 16px;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .contact-label {
+            color: var(--accent-color);
+            font-weight: 600;
+            min-width: 70px;
+        }
+
+        /* 底部版权&备案 */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .footer-record {
+            margin-top: 8px;
+        }
+
+        /* 多语言控制 */
+        .lang-zh, .lang-en, .lang-ko {
+            display: none;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .card-header .name {
+                font-size: 32px;
+            }
+            .card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+<canvas id="starCanvas"></canvas>
+<div class="container">
+    <!-- 顶部切换栏 -->
+    <div class="control-bar">
+        <button class="btn" id="themeToggle">🌓 明暗切换</button>
+        <select class="btn" id="langSelect">
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+            <option value="ko">한국어</option>
+        </select>
+    </div>
+
+    <!-- 头部介绍卡片 -->
+    <div class="card-wrap">
+        <div class="card card-header">
+            <h1 class="name">danzele</h1>
+            <div class="tag lang-zh">互联网全栈技术从业者</div>
+            <div class="tag lang-en">Full-Stack Internet Technologist</div>
+            <div class="tag lang-ko">풀스택 인터넷 기술자</div>
+            <p class="desc-text">
+                <span class="lang-zh">精通互联网绝大多数技术领域，具备完整的技术落地、部署、优化与解决方案能力，专注高效专业的技术服务。</span>
+                <span class="lang-en">Proficient in most internet technical fields, with complete capabilities in technical implementation, deployment, optimization and professional solutions.</span>
+                <span class="lang-ko">대부분의 인터넷 기술 분야에 능숙하며, 기술 실행, 배포, 최적화 및 전문 솔루션 역량을 갖추고 있습니다.</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- 核心通用技能板块 -->
+    <div class="card-wrap">
+        <div class="card">
+            <h2 class="section-title">
+                <span class="lang-zh">核心综合技能</span>
+                <span class="lang-en">General Core Skills</span>
+                <span class="lang-ko">종합 핵심 기술</span>
+            </h2>
+            <div class="skills-grid">
+                <div class="skill-tag">Web Development</div>
+                <div class="skill-tag">Frontend & Backend</div>
+                <div class="skill-tag">Network Technology</div>
+                <div class="skill-tag">Server Deployment</div>
+                <div class="skill-tag">Database Management</div>
+                <div class="skill-tag">API Development</div>
+                <div class="skill-tag">Automation Tools</div>
+                <div class="skill-tag">Cloud Services</div>
+                <div class="skill-tag">System Optimization</div>
+                <div class="skill-tag">Internet Security</div>
+                <div class="skill-tag">Full Stack Solutions</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Minecraft专业开发板块 -->
+    <div class="card-wrap">
+        <div class="card">
+            <h2 class="section-title">
+                <span class="lang-zh">专业Minecraft开发者</span>
+                <span class="lang-en">Professional Minecraft Developer</span>
+                <span class="lang-ko">전문 마인크래프트 개발자</span>
+            </h2>
+            <p class="mc-desc">
+                <span class="lang-zh">拥有多年MC生态全链路开发经验，覆盖服务端架构、客户端定制、插件开发、模组开发、整合包制作、服务器运营全套技术栈，可承接私有化定制、性能调优、功能重构、UI菜单美化、权限系统搭建等项目。</span>
+                <span class="lang-en">Years of full-link development experience in Minecraft ecosystem, covering server architecture, client customization, plugin development, modding, modpack production and server operation. Undertake private customization, performance tuning, function reconstruction, UI menu beautification and permission system construction.</span>
+                <span class="lang-ko">마인크래프트 생태계 전 과정 개발 경험이 다년간 보유하며 서버 아키텍처, 클라이언트 커스터마이징, 플러그인/모드 개발, 통합팩 제작, 서버 운영 기술 전반을 다룹니다. 개인 맞춤 제작, 성능 최적화, 기능 재구성, 메뉴 디자인, 권한 시스템 구축 프로젝트를 진행합니다.</span>
+            </p>
+            <ul class="mc-list">
+                <li class="lang-zh">服务端：Spigot/Paper/Fabric/Quilt/Forge 架构搭建、集群负载、反作弊、TPS优化</li>
+                <li class="lang-en">Server: Spigot/Paper/Fabric/Quilt/Forge architecture, cluster load balancing, anti-cheat, TPS optimization</li>
+                <li class="lang-ko">서버: Spigot/Paper/Fabric/Quilt/Forge 아키텍처, 클러스터 분산처리, 안티치트, TPS 성능 최적화</li>
+
+                <li class="lang-zh">插件开发：Java/YAML配置、TRMenu、HMCCosmetics、好友系统、经济副本定制开发</li>
+                <li class="lang-en">Plugin Dev: Java/YAML config, TRMenu, HMCCosmetics, friend system, economy & dungeon customization</li>
+                <li class="lang-ko">플러그인 개발: Java/YAML 설정, TRMenu, HMCCosmetics, 친구 시스템, 경제/던전 기능 제작</li>
+
+                <li class="lang-zh">客户端：材质包、光影适配、启动器二次开发、资源整合、客户端防破解加固</li>
+                <li class="lang-en">Client: Resource pack, shader adaptation, launcher secondary development, resource integration, client anti-crack reinforcement</li>
+                <li class="lang-ko">클라이언트: 리소스팩, 쉐이더 연동, 런처 재개발, 리소스 통합, 클라이언트 변조 방지 보안 처리</li>
+
+                <li class="lang-zh">模组定制：Forge/Fabric模组编写、物品方块机制、剧情任务模组开发</li>
+                <li class="lang-en">Mod Custom: Forge/Fabric mod coding, item & block mechanics, quest story mod development</li>
+                <li class="lang-ko">모드 제작: Forge/Fabric 모드 코딩, 아이템/블록 로직, 스토리 퀘스트 모드 개발</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 服务范围板块 -->
+    <div class="card-wrap">
+        <div class="card">
+            <h2 class="section-title">
+                <span class="lang-zh">可承接服务范围</span>
+                <span class="lang-en">Available Service Scope</span>
+                <span class="lang-ko">제공 가능 서비스 범위</span>
+            </h2>
+            <div class="skills-grid">
+                <div class="skill-tag lang-zh">网站搭建与二次开发</div>
+                <div class="skill-tag lang-en">Website Build & Secondary Dev</div>
+                <div class="skill-tag lang-ko">웹사이트 구축 및 재개발</div>
+
+                <div class="skill-tag lang-zh">服务器运维与安全加固</div>
+                <div class="skill-tag lang-en">Server OPS & Security Hardening</div>
+                <div class="skill-tag lang-ko">서버 운영 및 보안 강화</div>
+
+                <div class="skill-tag lang-zh">Minecraft全栈定制开发</div>
+                <div class="skill-tag lang-en">Full Minecraft Custom Dev</div>
+                <div class="skill-tag lang-ko">마인크래프트 전체 맞춤 개발</div>
+
+                <div class="skill-tag lang-zh">自动化脚本工具开发</div>
+                <div class="skill-tag lang-en">Automation Script Tools</div>
+                <div class="skill-tag lang-ko">자동화 스크립트 툴 제작</div>
+
+                <div class="skill-tag lang-zh">网络环境部署优化</div>
+                <div class="skill-tag lang-en">Network Environment Optimization</div>
+                <div class="skill-tag lang-ko">네트워크 환경 배포 최적화</div>
+
+                <div class="skill-tag lang-zh">UI界面视觉美化</div>
+                <div class="skill-tag lang-en">UI Visual Beautification</div>
+                <div class="skill-tag lang-ko">UI 시각 디자인 개선</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 联系方式板块 -->
+    <div class="card-wrap">
+        <div class="card">
+            <h2 class="section-title">
+                <span class="lang-zh">联系方式</span>
+                <span class="lang-en">Contact Information</span>
+                <span class="lang-ko">연락 방식</span>
+            </h2>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <span class="contact-label">QQ:</span>
+                    <span>3244511531</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-label">
+                        <span class="lang-zh">昵称</span>
+                        <span class="lang-en">Nickname</span>
+                        <span class="lang-ko">닉네임</span>
+                    </span>
+                    <span>danzele</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-label">
+                        <span class="lang-zh">业务方向</span>
+                        <span class="lang-en">Business Direction</span>
+                        <span class="lang-ko">업무 분야</span>
+                    </span>
+                    <span>
+                        <span class="lang-zh">互联网技术方案 + Minecraft生态定制开发</span>
+                        <span class="lang-en">Internet Tech Solution + Minecraft Ecosystem Custom Dev</span>
+                        <span class="lang-ko">인터넷 기술 솔루션 + 마인크래프트 생태계 맞춤 개발</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部版权备案 -->
+    <div class="footer">
+        <div>Copyright © 2026 danzele All Rights Reserved.</div>
+        <div class="footer-record">
+            <!-- 在此填写你的备案号 -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // 星空闪烁画布
+    const canvas = document.getElementById('starCanvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        createStars();
+    }
+    function createStars() {
+        stars = [];
+        const count = Math.floor((canvas.width * canvas.height) / 1200);
+        for(let i=0; i<count; i++){
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.2 + 0.2,
+                opacity: Math.random(),
+                speed: Math.random() * 0.015 + 0.005
+            })
+        }
+    }
+    function drawStars() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        stars.forEach(s=>{
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+            ctx.fillStyle = `rgba(220,240,255,${s.opacity})`;
+            ctx.fill();
+            s.opacity += s.speed;
+            if(s.opacity > 1 || s.opacity < 0) s.speed = -s.speed;
+        })
+        requestAnimationFrame(drawStars);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    drawStars();
+
+    // 多语言切换
+    const langSelect = document.getElementById('langSelect');
+    const langEls = {
+        zh: document.querySelectorAll('.lang-zh'),
+        en: document.querySelectorAll('.lang-en'),
+        ko: document.querySelectorAll('.lang-ko')
+    };
+    function setLang(lang) {
+        Object.keys(langEls).forEach(key => {
+            langEls[key].forEach(el => el.style.display = key === lang ? 'inline' : 'none');
+        });
+        document.documentElement.lang = lang;
+        localStorage.setItem('siteLang', lang);
+    }
+
+    // 明暗主题切换
+    const themeToggle = document.getElementById('themeToggle');
+    function setTheme(theme) {
+        if(theme === 'light') document.documentElement.setAttribute('data-theme','light');
+        else document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('siteTheme', theme);
+    }
+    themeToggle.onclick = () => {
+        const curr = document.documentElement.getAttribute('data-theme') || 'dark';
+        setTheme(curr === 'dark' ? 'light' : 'dark');
+    }
+    langSelect.onchange = () => setLang(langSelect.value);
+
+    // 读取本地缓存
+    window.onload = () => {
+        const t = localStorage.getItem('siteTheme') || 'dark';
+        const l = localStorage.getItem('siteLang') || 'zh';
+        setTheme(t);
+        setLang(l);
+        langSelect.value = l;
+    }
+</script>
+</body>
+</html>
